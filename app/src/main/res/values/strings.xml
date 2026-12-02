@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Vietnamese-to-English Phrase Helper</string>
+    <string name="vietnamese_question">Vietnamese question</string>
+    <string name="sample_question_b123">Phòng B123 ở đâu?</string>
+    <string name="translate">Translate</string>
+    <string name="english_translation">English translation</string>
+    <string name="question_required">Enter a Vietnamese question.</string>
+    <string name="translation_preview">Preview · Only the B123 and B124 sample questions are supported.</string>
+    <string name="translation_idle">Your translation will appear here.</string>
+    <string name="translation_loading">Translating…</string>
+    <string name="translation_failed">Couldn’t translate this question. Please try again.</string>
+    <string name="preview_unsupported">This preview only translates “Phòng B123 ở đâu?” and “Phòng B124 ở đâu?”</string>
+</resources>

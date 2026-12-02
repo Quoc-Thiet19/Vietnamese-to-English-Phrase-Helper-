@@ -1,0 +1,189 @@
+/*
+ * Author: [UI contributor]
+ * Last modified by: [UI contributor]
+ * Last modified date: 2026-12-02
+ * Description: Composes the phrase helper screen and provides local sample translations.
+ * Revision history:
+ * 2026-12-02 [UI contributor] Added question entry, translation states, and sample results.
+ */
+package com.example.vietnamese_to_englishphrasehelper
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+/** Describes the translation status for the current question. */
+private sealed interface TranslationState {
+    data object Idle : TranslationState
+    data object Loading : TranslationState
+    data object Unsupported : TranslationState
+    data object Failed : TranslationState
+    data class Success(val text: String) : TranslationState
+}
+
+/**
+ * Passes the trimmed Vietnamese question to [translate]. A null result means the question
+ * is unsupported. The callback can suspend and can throw an exception to report failure.
+ * Set [isPreview] while the local sample translator is active.
+ */
+@Composable
+fun PhraseHelperScreen(
+    translate: suspend (String) -> String?,
+    isPreview: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    var question by rememberSaveable { mutableStateOf("") }
+    var showBlankError by remember { mutableStateOf(false) }
+    var translationState by remember { mutableStateOf<TranslationState>(TranslationState.Idle) }
+    var requestInProgress by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        if (isPreview) {
+            Text(
+                text = stringResource(R.string.translation_preview),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        OutlinedTextField(
+            value = question,
+            onValueChange = {
+                question = it
+                showBlankError = false
+                translationState = TranslationState.Idle
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.vietnamese_question)) },
+            placeholder = { Text(stringResource(R.string.sample_question_b123)) },
+            isError = showBlankError,
+            supportingText = if (showBlankError) {
+                { Text(stringResource(R.string.question_required)) }
+            } else {
+                null
+            },
+            minLines = 3,
+            maxLines = 5,
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !requestInProgress,
+            onClick = {
+                val submittedQuestion = question.trim()
+                if (submittedQuestion.isEmpty()) {
+                    showBlankError = true
+                } else {
+                    focusManager.clearFocus()
+                    translationState = TranslationState.Loading
+                    requestInProgress = true
+                    scope.launch {
+                        try {
+                            val result = translate(submittedQuestion)
+                            if (translationState == TranslationState.Loading) {
+                                translationState = result?.let { TranslationState.Success(it) }
+                                    ?: TranslationState.Unsupported
+                            }
+                        } catch (cancelled: CancellationException) {
+                            if (translationState == TranslationState.Loading) {
+                                translationState = TranslationState.Idle
+                            }
+                            throw cancelled
+                        } catch (_: Exception) {
+                            if (translationState == TranslationState.Loading) {
+                                translationState = TranslationState.Failed
+                            }
+                        } finally {
+                            requestInProgress = false
+                        }
+                    }
+                }
+            },
+        ) {
+            Text(stringResource(R.string.translate))
+        }
+        Text(
+            text = stringResource(R.string.english_translation),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        Surface(
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            val state = translationState
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (state == TranslationState.Loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+                Text(
+                    text = when (state) {
+                        TranslationState.Idle -> stringResource(R.string.translation_idle)
+                        TranslationState.Loading -> stringResource(R.string.translation_loading)
+                        TranslationState.Unsupported -> stringResource(
+                            if (isPreview) R.string.preview_unsupported else R.string.translation_failed
+                        )
+                        TranslationState.Failed -> stringResource(R.string.translation_failed)
+                        is TranslationState.Success -> state.text
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+    }
+}
+
+/** Returns a translation for one of the supported sample questions, or null. */
+internal suspend fun translateSampleQuestion(question: String): String? = when (question) {
+    "Phòng B123 ở đâu?" -> "Where is room B123?"
+    "Phòng B124 ở đâu?" -> "Where is room B124?"
+    else -> null
+}
