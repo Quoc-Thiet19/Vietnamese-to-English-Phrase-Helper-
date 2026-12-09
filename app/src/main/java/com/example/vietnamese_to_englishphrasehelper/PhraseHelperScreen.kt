@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,7 +45,20 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** Describes the translation status for the current question. */
+/** Colours used on the campus phrase helper screen. */
+private val CampusColors = darkColorScheme(
+    surface = Color(0xFF10251F),             // Forest-green screen
+    onSurface = Color(0xFFFFF8E8),           // Warm white title and input text
+    surfaceVariant = Color(0xFF223C32),
+    onSurfaceVariant = Color(0xFFCFDBCF),    // Preview notice and field label
+    primary = Color(0xFFF3C568),             // Gold button and focused field
+    onPrimary = Color(0xFF302200),           // Dark text on the gold button
+    primaryContainer = Color(0xFFF8EFD9),    // Cream result card
+    onPrimaryContainer = Color(0xFF18392C),  // Dark green result text
+    outline = Color(0xFF94A99A),             // Input border
+)
+
+/** Describes what the result card displays for the current question. */
 private sealed interface TranslationState {
     data object Idle : TranslationState
     data object Loading : TranslationState
@@ -53,9 +68,10 @@ private sealed interface TranslationState {
 }
 
 /**
- * Passes the trimmed Vietnamese question to [translate]. A null result means the question
- * is unsupported. The callback can suspend and can throw an exception to report failure.
- * Set [isPreview] while the local sample translator is active.
+ * Displays a Vietnamese input field and an English result card.
+ * Passes the trimmed question to [translate] when the user taps Translate.
+ * A null result means the input is unsupported. Set [isPreview] when using
+ * the local sample translator.
  */
 @Composable
 fun PhraseHelperScreen(
@@ -65,125 +81,176 @@ fun PhraseHelperScreen(
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     var showBlankError by remember { mutableStateOf(false) }
-    var translationState by remember { mutableStateOf<TranslationState>(TranslationState.Idle) }
+    var translationState by remember {
+        mutableStateOf<TranslationState>(TranslationState.Idle)
+    }
     var requestInProgress by remember { mutableStateOf(false) }
+
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        if (isPreview) {
-            Text(
-                text = stringResource(R.string.translation_preview),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        OutlinedTextField(
-            value = question,
-            onValueChange = {
-                question = it
-                showBlankError = false
-                translationState = TranslationState.Idle
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.vietnamese_question)) },
-            placeholder = { Text(stringResource(R.string.sample_question_b123)) },
-            isError = showBlankError,
-            supportingText = if (showBlankError) {
-                { Text(stringResource(R.string.question_required)) }
-            } else {
-                null
-            },
-            minLines = 3,
-            maxLines = 5,
-        )
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !requestInProgress,
-            onClick = {
-                val submittedQuestion = question.trim()
-                if (submittedQuestion.isEmpty()) {
-                    showBlankError = true
-                } else {
-                    focusManager.clearFocus()
-                    translationState = TranslationState.Loading
-                    requestInProgress = true
-                    scope.launch {
-                        try {
-                            val result = translate(submittedQuestion)
-                            if (translationState == TranslationState.Loading) {
-                                translationState = result?.let { TranslationState.Success(it) }
-                                    ?: TranslationState.Unsupported
+    MaterialTheme(colorScheme = CampusColors) {
+        Surface(
+            modifier = modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+
+                // The cream card puts the English phrase in a prominent spot.
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.english_translation),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+
+                        val state = translationState
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (state == TranslationState.Loading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    strokeWidth = 2.dp,
+                                )
                             }
-                        } catch (cancelled: CancellationException) {
-                            if (translationState == TranslationState.Loading) {
-                                translationState = TranslationState.Idle
-                            }
-                            throw cancelled
-                        } catch (_: Exception) {
-                            if (translationState == TranslationState.Loading) {
-                                translationState = TranslationState.Failed
-                            }
-                        } finally {
-                            requestInProgress = false
+
+                            Text(
+                                text = when (state) {
+                                    TranslationState.Idle ->
+                                        stringResource(R.string.translation_idle)
+
+                                    TranslationState.Loading ->
+                                        stringResource(R.string.translation_loading)
+
+                                    TranslationState.Unsupported -> stringResource(
+                                        if (isPreview) R.string.preview_unsupported
+                                        else R.string.translation_failed
+                                    )
+
+                                    TranslationState.Failed ->
+                                        stringResource(R.string.translation_failed)
+
+                                    is TranslationState.Success -> state.text
+                                },
+                                style = if (state is TranslationState.Success) {
+                                    MaterialTheme.typography.headlineMedium
+                                } else {
+                                    MaterialTheme.typography.bodyMedium
+                                },
+                            )
                         }
                     }
                 }
-            },
-        ) {
-            Text(stringResource(R.string.translate))
-        }
-        Text(
-            text = stringResource(R.string.english_translation),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        Surface(
-            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-            val state = translationState
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (state == TranslationState.Loading) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+
+                if (isPreview) {
+                    Text(
+                        text = stringResource(R.string.translation_preview),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                Text(
-                    text = when (state) {
-                        TranslationState.Idle -> stringResource(R.string.translation_idle)
-                        TranslationState.Loading -> stringResource(R.string.translation_loading)
-                        TranslationState.Unsupported -> stringResource(
-                            if (isPreview) R.string.preview_unsupported else R.string.translation_failed
-                        )
-                        TranslationState.Failed -> stringResource(R.string.translation_failed)
-                        is TranslationState.Success -> state.text
+
+                OutlinedTextField(
+                    value = question,
+                    onValueChange = { newQuestion ->
+                        question = newQuestion
+                        showBlankError = false
+
+                        // Clear the old result when the student edits the question.
+                        translationState = TranslationState.Idle
                     },
-                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.vietnamese_question)) },
+                    placeholder = { Text(stringResource(R.string.sample_question_b123)) },
+                    isError = showBlankError,
+                    supportingText = if (showBlankError) {
+                        { Text(stringResource(R.string.question_required)) }
+                    } else {
+                        null
+                    },
+                    minLines = 3,
+                    maxLines = 5,
                 )
+
+                Button(
+                    modifier = Modifier.align(Alignment.End),
+                    enabled = !requestInProgress,
+                    onClick = {
+                        val submittedQuestion = question.trim()
+
+                        if (submittedQuestion.isEmpty()) {
+                            showBlankError = true
+                        } else {
+                            focusManager.clearFocus()
+                            translationState = TranslationState.Loading
+                            requestInProgress = true
+
+                            scope.launch {
+                                try {
+                                    val result = translate(submittedQuestion)
+
+                                    // Display the result only if the input is still current.
+                                    if (translationState == TranslationState.Loading) {
+                                        translationState = result?.let {
+                                            TranslationState.Success(it)
+                                        } ?: TranslationState.Unsupported
+                                    }
+                                } catch (cancelled: CancellationException) {
+                                    if (translationState == TranslationState.Loading) {
+                                        translationState = TranslationState.Idle
+                                    }
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    if (translationState == TranslationState.Loading) {
+                                        translationState = TranslationState.Failed
+                                    }
+                                } finally {
+                                    requestInProgress = false
+                                }
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.translate))
+                }
             }
         }
     }
 }
 
-/** Returns a translation for one of the supported sample questions, or null. */
-internal suspend fun translateSampleQuestion(question: String): String? = when (question) {
-    "Phòng B123 ở đâu?" -> "Where is room B123?"
-    "Phòng B124 ở đâu?" -> "Where is room B124?"
-    else -> null
-}
+/** Returns the English phrase for either supported preview question. */
+internal suspend fun translateSampleQuestion(question: String): String? =
+    when (question) {
+        "Phòng B123 ở đâu?" -> "Where is room B123?"
+        "Phòng B124 ở đâu?" -> "Where is room B124?"
+        else -> null
+    }
