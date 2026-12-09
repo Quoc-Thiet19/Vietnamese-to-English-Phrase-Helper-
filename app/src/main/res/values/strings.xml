@@ -10,4 +10,7 @@
     <string name="translation_loading">Translating…</string>
     <string name="translation_failed">Couldn’t translate this question. Please try again.</string>
     <string name="preview_unsupported">This preview only translates “Phòng B123 ở đâu?” and “Phòng B124 ở đâu?”</string>
+    <string name="error_input_too_long">This question is too long. Please shorten it and try again. / Câu hỏi quá dài, vui lòng rút ngắn.</string>
+    <string name="error_model_download">Couldn’t download the translation model. Connect to the internet and try again. / Không tải được mô hình dịch, hãy kết nối mạng và thử lại.</string>
+    <string name="error_empty_result">The model returned no text. Try rewording the question. / Không có kết quả, hãy thử diễn đạt lại.</string>
 </resources>
