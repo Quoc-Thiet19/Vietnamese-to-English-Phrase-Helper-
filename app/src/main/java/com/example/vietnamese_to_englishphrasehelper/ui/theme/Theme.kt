@@ -1,3 +1,11 @@
+/*
+ * Author: Quoc Thiet Pham
+ * Last modified by: Duc Hoang Nguyen
+ * Last modified date: 2026-12-09
+ * Description: Defines the Material theme that wraps the app screens.
+ * Revision history:
+ * 2026-12-09 Duc Hoang Nguyen Added the program header.
+ */
 package com.example.vietnamese_to_englishphrasehelper.ui.theme
 
 import android.app.Activity

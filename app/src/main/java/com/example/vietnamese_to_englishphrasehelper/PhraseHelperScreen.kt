@@ -1,13 +1,15 @@
 /*
- * Author: [UI contributor]
- * Last modified by: [UI contributor]
- * Last modified date: 2026-12-02
+ * Author: Quoc Thiet Pham
+ * Last modified by: Duc Hoang Nguyen
+ * Last modified date: 2026-12-09
  * Description: Composes the phrase helper screen and provides local sample translations.
  * Revision history:
- * 2026-12-02 [UI contributor] Added question entry, translation states, and sample results.
+ * 2026-12-02 Quoc Thiet Pham Added question entry, translation states, and sample results.
+ * 2026-12-09 Duc Hoang Nguyen Show a specific message for each translation error.
  */
 package com.example.vietnamese_to_englishphrasehelper
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,9 +65,19 @@ private sealed interface TranslationState {
     data object Idle : TranslationState
     data object Loading : TranslationState
     data object Unsupported : TranslationState
-    data object Failed : TranslationState
+    data class Failed(@StringRes val messageRes: Int) : TranslationState
     data class Success(val text: String) : TranslationState
 }
+
+/** Picks the message that explains [error] to the student. */
+@StringRes
+private fun errorMessageRes(error: Exception): Int =
+    when ((error as? TranslationException)?.error) {
+        TranslationError.INPUT_TOO_LONG -> R.string.error_input_too_long
+        TranslationError.MODEL_DOWNLOAD_FAILED -> R.string.error_model_download
+        TranslationError.EMPTY_RESULT -> R.string.error_empty_result
+        TranslationError.TRANSLATION_FAILED, null -> R.string.translation_failed
+    }
 
 /**
  * Displays a Vietnamese input field and an English result card.
@@ -156,8 +168,8 @@ fun PhraseHelperScreen(
                                         else R.string.translation_failed
                                     )
 
-                                    TranslationState.Failed ->
-                                        stringResource(R.string.translation_failed)
+                                    is TranslationState.Failed ->
+                                        stringResource(state.messageRes)
 
                                     is TranslationState.Success -> state.text
                                 },
@@ -229,9 +241,10 @@ fun PhraseHelperScreen(
                                         translationState = TranslationState.Idle
                                     }
                                     throw cancelled
-                                } catch (_: Exception) {
+                                } catch (error: Exception) {
                                     if (translationState == TranslationState.Loading) {
-                                        translationState = TranslationState.Failed
+                                        translationState =
+                                            TranslationState.Failed(errorMessageRes(error))
                                     }
                                 } finally {
                                     requestInProgress = false

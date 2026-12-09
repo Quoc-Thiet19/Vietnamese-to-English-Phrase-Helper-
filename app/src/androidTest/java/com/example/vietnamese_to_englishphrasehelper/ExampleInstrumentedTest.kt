@@ -1,3 +1,11 @@
+/*
+ * Author: Quoc Thiet Pham
+ * Last modified by: Duc Hoang Nguyen
+ * Last modified date: 2026-12-09
+ * Description: Starter instrumented test that checks the app context and package name.
+ * Revision history:
+ * 2026-12-09 Duc Hoang Nguyen Added the program header.
+ */
 package com.example.vietnamese_to_englishphrasehelper
 
 import androidx.test.platform.app.InstrumentationRegistry
