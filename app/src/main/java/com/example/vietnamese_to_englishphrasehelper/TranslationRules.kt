@@ -1,12 +1,12 @@
 /*
- * Author: [Integration contributor]
- * Last modified by: [Integration contributor]
+ * Author: Duc Hoang Nguyen
+ * Last modified by: Duc Hoang Nguyen
  * Last modified date: 2026-12-09
  * Description: Pure Kotlin rules shared by the translator and the UI: error types,
  *              input validation and result cleanup. Has no Android dependencies, so it
  *              can be unit tested on the development machine.
  * Revision history:
- * 2026-12-09 [Integration contributor] Created error types, input and result checks.
+ * 2026-12-09 Duc Hoang Nguyen Created error types, input and result checks.
  */
 package com.example.vietnamese_to_englishphrasehelper
 

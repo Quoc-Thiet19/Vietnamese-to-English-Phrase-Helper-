@@ -1,10 +1,10 @@
 /*
- * Author: [Integration contributor]
- * Last modified by: [Integration contributor]
+ * Author: Duc Hoang Nguyen
+ * Last modified by: Duc Hoang Nguyen
  * Last modified date: 2026-12-09
  * Description: Local unit tests for the input and result checks in TranslationRules.kt.
  * Revision history:
- * 2026-12-09 [Integration contributor] Replaced the starter example test.
+ * 2026-12-09 Duc Hoang Nguyen Replaced the starter example test.
  */
 package com.example.vietnamese_to_englishphrasehelper
 

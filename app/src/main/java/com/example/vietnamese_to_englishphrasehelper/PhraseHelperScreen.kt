@@ -1,11 +1,11 @@
 /*
- * Author: [UI contributor]
- * Last modified by: [Integration contributor]
+ * Author: Quoc Thiet Pham
+ * Last modified by: Duc Hoang Nguyen
  * Last modified date: 2026-12-09
  * Description: Composes the phrase helper screen and provides local sample translations.
  * Revision history:
- * 2026-12-02 [UI contributor] Added question entry, translation states, and sample results.
- * 2026-12-09 [Integration contributor] Show a specific message for each translation error.
+ * 2026-12-02 Quoc Thiet Pham Added question entry, translation states, and sample results.
+ * 2026-12-09 Duc Hoang Nguyen Show a specific message for each translation error.
  */
 package com.example.vietnamese_to_englishphrasehelper
 

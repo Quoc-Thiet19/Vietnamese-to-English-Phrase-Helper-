@@ -1,13 +1,13 @@
 /*
- * Author: [AI translation contributor]
- * Last modified by: [Integration contributor]
+ * Author: Brandon-Ortiz Nguyen
+ * Last modified by: Duc Hoang Nguyen
  * Last modified date: 2026-12-09
  * Description: Translates Vietnamese text to English with Google ML Kit's on-device
  *              Translation model (https://developers.google.com/ml-kit/language/translation).
  *              Failures are reported as TranslationException so the UI can explain them.
  * Revision history:
- * 2026-12-04 [AI translation contributor] Added ML Kit Vietnamese-to-English translation.
- * 2026-12-09 [Integration contributor] Added input check, timeouts and specific errors.
+ * 2026-12-04 Brandon-Ortiz Nguyen Added ML Kit Vietnamese-to-English translation.
+ * 2026-12-09 Duc Hoang Nguyen Added input check, timeouts and specific errors.
  */
 package com.example.vietnamese_to_englishphrasehelper
 

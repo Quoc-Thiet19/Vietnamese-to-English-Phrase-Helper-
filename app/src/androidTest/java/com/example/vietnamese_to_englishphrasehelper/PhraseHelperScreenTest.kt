@@ -1,12 +1,12 @@
 /*
- * Author: [UI contributor]
- * Last modified by: [Integration contributor]
+ * Author: Quoc Thiet Pham
+ * Last modified by: Duc Hoang Nguyen
  * Last modified date: 2026-12-09
  * Description: UI tests for the phrase helper screen using fake translators, plus one
  *              end-to-end test of the real ML Kit model (skipped when offline).
  * Revision history:
- * 2026-12-02 [UI contributor] Added coverage for samples, blank input, and unsupported input.
- * 2026-12-09 [Integration contributor] Rewrote tests for the real translator: fake
+ * 2026-12-02 Quoc Thiet Pham Added coverage for samples, blank input, and unsupported input.
+ * 2026-12-09 Duc Hoang Nguyen Rewrote tests for the real translator: fake
  *            translators for success and each error, and a real-model test.
  */
 package com.example.vietnamese_to_englishphrasehelper
