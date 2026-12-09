@@ -24,5 +24,5 @@ Record the emulator screen with voice-over. Aim for about 4 minutes. Do a dry ru
 - [ ] ZIP of the project (exclude the `build/` and `.gradle/` folders)
 - [ ] Presentation file
 - [ ] Demo video, 3–5 minutes
-- [ ] Program header filled in with real names in every Kotlin file (they still say `[UI contributor]`, `[AI translation contributor]`, `[Integration contributor]`)
+- [x] Program header with real names in every Kotlin file
 - [ ] ML Kit cited as the external source
