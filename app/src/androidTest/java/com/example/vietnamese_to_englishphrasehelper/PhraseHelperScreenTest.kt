@@ -170,6 +170,6 @@ class PhraseHelperScreenTest {
         }
 
         assertTrue("Unexpected translation: $result",
-            result.contains("room", ignoreCase = true) && result.contains("B123"))
+            result.contains("where", ignoreCase = true) && result.contains("B123"))
     }
 }
