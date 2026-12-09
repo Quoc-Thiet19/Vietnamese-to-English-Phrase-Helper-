@@ -29,8 +29,8 @@ class MainActivity : ComponentActivity() {
             VietnamesetoEnglishPhraseHelperTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     PhraseHelperScreen(
-                        translate = ::translateSampleQuestion,
-                        isPreview = true,
+                        translate = ::translateVietnameseToEnglish,
+                        isPreview = false,
                         modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
                     )
                 }
